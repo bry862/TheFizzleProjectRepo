@@ -1,4 +1,4 @@
-
+mod network;
 use std::sync::{Arc, Condvar, Mutex};
 use std::thread;
 
@@ -10,6 +10,41 @@ struct Scheduler {
 }
 
 fn main() {
+
+    // Load the network configuration.
+let config = network::endpoint::NetworkConfig::load("fizzle.toml")
+    .expect("Failed to load network configuration");
+
+// Display the configured endpoints.
+println!("Network configuration: {:#?}", config);
+
+// Build the TCP server address from the configuration.
+let tcp_address = format!(
+    "{}:{}",
+    config.io.tcp_endpoint.address,
+    config.io.tcp_endpoint.port
+);
+
+// Build the UDP server address from the configuration.
+let udp_address = format!(
+    "{}:{}",
+    config.io.udp_endpoint.address,
+    config.io.udp_endpoint.port
+);
+
+// Start the TCP server in a separate thread.
+let tcp_thread = thread::spawn(move || {
+    if let Err(error) = network::tcp::start_tcp_server(&tcp_address) {
+        eprintln!("TCP server error: {}", error);
+    }
+});
+
+// Start the UDP mock server in a separate thread.
+let udp_thread = thread::spawn(move || {
+    if let Err(error) = network::udp::start_udp_server(&udp_address) {
+        eprintln!("UDP server error: {}", error);
+    }
+});
 
     // initialize schedueler
     //in the scheduler, thread 0 gets first turn (why?)
@@ -57,4 +92,8 @@ fn main() {
     }
 
     println!("All threads completed.");
+
+    // Keep the network server threads running.
+tcp_thread.join().unwrap();
+udp_thread.join().unwrap();
 }

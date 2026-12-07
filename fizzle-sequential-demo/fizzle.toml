@@ -1,0 +1,17 @@
+
+# TCP endpoint that receives fuzzing input.
+[io.tcp_endpoint]
+endpoint_type = "tcp"
+address = "127.0.0.1"
+port = 8080
+method = "fuzz"
+
+# UDP endpoint that simulates an external service.
+[io.udp_endpoint]
+endpoint_type = "udp"
+address = "127.0.0.1"
+port = 5354
+method = "plugin"
+when = "onstartup"
+module = "fizzle-plugin-dns"
+plugin = "DnsMockServer"
