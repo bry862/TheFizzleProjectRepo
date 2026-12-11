@@ -2,3 +2,5 @@ target/
 .DS_Store
 *.dylib
 src/intercept/test
+interceptor/*.so
+interceptor/test
